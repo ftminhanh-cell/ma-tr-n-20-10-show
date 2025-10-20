@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20/10 Hacker Show</title>
+<style>
+html,body {
+  margin:0; padding:0; overflow:hidden;
+  background:#000; color:#0f0; font-family:Consolas, monospace;
+}
+canvas {
+  position:fixed; inset:0; width:100%; height:100%; z-index:1;
+}
+
+/* --- Cửa sổ đỏ --- */
+.red-window {
+  position:fixed;
+  background:rgba(255,0,0,0.85);
+  border:2px solid #ff0000;
+  color:#fff;
+  font-weight:bold;
+  font-size:1rem;
+  padding:10px 15px;
+  box-shadow:0 0 20px #f00;
+  animation:fadeInOut 1.6s ease forwards;
+  z-index:5;
+}
+@keyframes fadeInOut {
+  0% {opacity:0; transform:scale(0.7);}
+  20% {opacity:1; transform:scale(1);}
+  80% {opacity:1;}
+  100% {opacity:0; transform:scale(1.1);}
+}
+
+/* --- Cửa sổ mã độc --- */
+.code-window {
+  position:fixed;
+  background:rgba(0,20,0,0.95);
+  border:1px solid #00ff55;
+  color:#00ff9a;
+  font-size:0.8rem;
+  padding:8px;
+  box-shadow:0 0 15px #00ff44;
+  font-family:monospace;
+  animation:fadeCode 1.8s ease forwards;
+  white-space:pre;
+  z-index:4;
+}
+@keyframes fadeCode {
+  0% {opacity:0; transform:scale(0.8);}
+  20% {opacity:1; transform:scale(1);}
+  90% {opacity:1;}
+  100% {opacity:0; transform:scale(1.05);}
+}
+
+/* --- Màn hình hồng khi kết thúc --- */
+.pink-screen {
+  position:fixed; inset:0;
+  background:linear-gradient(180deg,#ffe4ec,#ffc8dc,#ffb3d2);
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  opacity:0; transition:opacity 1s ease; z-index:10; pointer-events:none;
+}
+.pink-screen.show {opacity:1; pointer-events:auto;}
+.flower {
+  font-size:18vw; opacity:0; transform:scale(0.6);
+  transition:all .8s cubic-bezier(.2,.9,.2,1);
+}
+.flower.show {opacity:1; transform:scale(1);}
+.flower.hide {opacity:0; transform:scale(.7); transition:.6s;}
+.message {
+  font-size:4vw; font-weight:900; color:#8a004a;
+  text-shadow:0 0 20px rgba(255,100,150,0.5);
+  opacity:0; transform:translateY(10px);
+  transition:opacity .8s ease, transform .8s ease;
+}
+.message.show {opacity:1; transform:translateY(0);}
+
+/* misc */
+.msgbox {
+  position:fixed; padding:8px 12px; border-radius:8px; font-weight:800; font-size:14px;
+  color:#fff; z-index:6; pointer-events:none;
+  background: linear-gradient(180deg, rgba(255,120,120,0.08), rgba(255,120,120,0.02));
+  border:1px solid rgba(255,80,80,0.08); text-shadow: 0 4px 12px rgba(0,0,0,0.6);
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="pink" class="pink-screen">
+  <div id="flower" class="flower">💐</div>
+  <div id="msg" class="message">Chúc mừng Ngày Phụ nữ Việt Nam 20/10 💖</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("matrix");
+  const ctx = canvas.getContext("2d");
+  let W = canvas.width = innerWidth;
+  let H = canvas.height = innerHeight;
+  const fontSize = Math.max(14, Math.floor(W/80));
+  let cols = Math.floor(W / fontSize);
+  let drops = Array(cols).fill(0).map(()=>Math.floor(Math.random()*H/fontSize));
+
+  function drawMatrix() {
+    ctx.fillStyle = "rgba(0,0,0,0.08)";
+    ctx.fillRect(0,0,W,H);
+    ctx.font = fontSize + "px monospace";
+    for(let i=0;i<cols;i++){
+      const char = Math.random()>0.5?"1":"0";
+      ctx.fillStyle = "rgba(120,255,170,0.9)";
+      ctx.fillText(char, i*fontSize, drops[i]*fontSize);
+      drops[i] += 1 + Math.random()*1.2;
+      if(drops[i]*fontSize>H && Math.random()>0.975) drops[i]=0;
+    }
+  }
+
+  let running=true;
+  function animate(){
+    if(!running) return;
+    drawMatrix();
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // --- Cửa sổ đỏ ---
+  const russianPhrases=[
+    "Поздравляем с 20/10!",
+    "День женщин Вьетнама",
+    "С любовью из Ханоя ❤️",
+    "Вы невероятны!",
+    "Улыбайтесь сегодня 😊"
+  ];
+  function spawnRedWindow(){
+    const div=document.createElement("div");
+    div.className="red-window";
+    div.style.left=Math.random()*(W-250)+"px";
+    div.style.top=Math.random()*(H-120)+"px";
+    div.textContent=russianPhrases[Math.floor(Math.random()*russianPhrases.length)];
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(),1600);
+  }
+  const redInterval=setInterval(spawnRedWindow,400);
+
+  // --- Cửa sổ mã độc (code) ---
+  const fakeCodeLines=[
+    "Initializing malware.exe...",
+    "Encrypting system files...",
+    "Uploading credentials...",
+    "Bypassing firewall...",
+    "Injecting payload >> success",
+    "Access granted >> root@VN",
+    "010101110100101...",
+    "Loading Russian祝贺模块..."
+  ];
+  function spawnCodeWindow(){
+    const div=document.createElement("div");
+    div.className="code-window";
+    div.style.left=Math.random()*(W-300)+"px";
+    div.style.top=Math.random()*(H-150)+"px";
+    const lines=[];
+    for(let i=0;i<5;i++)
+      lines.push(fakeCodeLines[Math.floor(Math.random()*fakeCodeLines.length)]);
+    div.textContent=lines.join("\n");
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(),1800);
+  }
+  const codeInterval=setInterval(spawnCodeWindow,300);
+
+  // small pop messages
+  function popMsg(){
+    const m = document.createElement('div');
+    m.className = 'msgbox';
+    m.textContent = Math.random()>.5 ? 'EXFILTRATING...' : 'PRIV ESC ATTEMPT';
+    m.style.left = Math.random()*(W-260) + 'px';
+    m.style.top = Math.random()*(H-140) + 'px';
+    document.body.appendChild(m);
+    setTimeout(()=>{ if(m.parentNode) m.remove(); }, 1200 + Math.random()*1200);
+  }
+  const popTimer=setInterval(()=>{ if(running && Math.random()<0.6) popMsg(); }, 560);
+
+  // --- Kết thúc hiệu ứng ---
+  const pink=document.getElementById("pink");
+  const flower=document.getElementById("flower");
+  const msg=document.getElementById("msg");
+  function showCongrats(){
+    running=false;
+    clearInterval(redInterval);
+    clearInterval(codeInterval);
+    clearInterval(popTimer);
+    pink.classList.add("show");
+    setTimeout(()=>flower.classList.add("show"),400);
+    setTimeout(()=>{
+      flower.classList.add("hide");
+      setTimeout(()=>msg.classList.add("show"),600);
+    },1800);
+  }
+  setTimeout(showCongrats,10000);
+
+  window.addEventListener("resize",()=>{
+    W=canvas.width=innerWidth;
+    H=canvas.height=innerHeight;
+    cols = Math.floor(W / fontSize);
+    drops = Array(cols).fill(0).map(()=>Math.floor(Math.random()*H/fontSize));
+  });
+})();
+</script>
+</body>
+</html>
